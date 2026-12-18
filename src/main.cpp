@@ -1,6 +1,100 @@
+#include <cmath>
 #include <SFML/Graphics.hpp>
 int main()
 {
+    // setup
+
+    // game window
     sf::RenderWindow window(
-        sf::VideoMode(900, 600))
+        sf::VideoMode::getDesktopMode(), "Agar.io - first cell", sf::Style::Fullscreen);
+
+    window.setFramerateLimit(60);
+    sf::Clock clock;
+
+    // player's cell
+    sf::CircleShape playerCell(24.f);
+    playerCell.setOrigin(24.f, 24.f);
+    playerCell.setPosition(window.getSize().x / 2.f, window.getSize().y / 2.f);
+    playerCell.setFillColor(sf::Color(75, 190, 90));
+
+    // food
+    sf::CircleShape food(8.f);
+    food.setOrigin(8.f, 8.f);
+    food.setPosition(200.f, 150.f);
+    food.setFillColor(sf::Color::Yellow);
+
+    // close button
+    const float xButton = static_cast<float>(window.getSize().x - 60.f);
+
+    sf::RectangleShape closeButton(sf::Vector2f(44.f, 44.f));
+    closeButton.setPosition(xButton, 16.f);
+    closeButton.setFillColor(sf::Color(180, 45, 45));
+
+    sf::RectangleShape xLine1(sf::Vector2f(3.f, 22.f));
+    xLine1.setOrigin(1.5f, 11.f);
+    xLine1.setPosition(xButton + 22.f, 38.f);
+    xLine1.setFillColor(sf::Color::White);
+    xLine1.setRotation(45.f);
+
+    sf::RectangleShape xLine2(sf::Vector2f(3.f, 22.f));
+    xLine2.setOrigin(1.5f, 11.f);
+    xLine2.setPosition(xButton + 22.f, 38.f);
+    xLine2.setFillColor(sf::Color::White);
+    xLine2.setRotation(-45.f);
+    // keep game running until the user closes the window
+    while (window.isOpen())
+    {
+        sf::Event event;
+        // checks for clicking close button
+        while (window.pollEvent(event))
+        {
+
+            if (event.type == sf::Event::Closed)
+            {
+                window.close();
+            }
+            else if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape)
+            {
+                window.close();
+            }
+            else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left && closeButton.getGlobalBounds().contains(static_cast<float>(event.mouseButton.x), static_cast<float>(event.mouseButton.y)))
+            {
+                window.close();
+            }
+        }
+        // 60 fps, each frame is 1/60 second, cell moves 3.7 pixels
+        const float deltaTime = clock.restart().asSeconds();
+        // speed of players cell
+        const float cellSpeed = 220.f;
+
+        // move player toward mouse
+        const sf::Vector2i mousePixel = sf::Mouse::getPosition(window);
+        const sf::Vector2f mousePosition(static_cast<float>(mousePixel.x), static_cast<float>(mousePixel.y));
+        const sf::Vector2f playerPosition = playerCell.getPosition();
+        const float dx = mousePosition.x - playerPosition.x;
+        const float dy = mousePosition.y - playerPosition.y;
+        const float distance = std::sqrt(dx * dx + dy * dy);
+        const float step = cellSpeed * deltaTime;
+        if (distance > step && distance > 0.f)
+        {
+            playerCell.move(dx / distance * step, dy / distance * step);
+        }
+        else
+        {
+            playerCell.setPosition(mousePosition);
+        }
+
+        // clear old frame
+        window.clear(sf::Color(30, 35, 45));
+
+        // things in frame
+        window.draw(playerCell);
+        window.draw(food);
+        window.draw(closeButton);
+        window.draw(xLine1);
+        window.draw(xLine2);
+
+        // last line, redraws frame
+        window.display();
+    }
 }
