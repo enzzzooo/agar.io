@@ -84,6 +84,29 @@ int main()
             playerCell.setPosition(mousePosition);
         }
 
+        // player eating food
+        const sf::Vector2f foodPosition = food.getPosition();
+        const sf::Vector2f cellPosition = playerCell.getPosition();
+
+        const float dxToFood = foodPosition.x - cellPosition.x;
+        const float dyToFood = foodPosition.y - cellPosition.y;
+
+        const float distanceToFood = std::sqrt(dxToFood * dxToFood + dyToFood * dyToFood);
+
+        if (distanceToFood <= playerCell.getRadius() + food.getRadius())
+        {
+            // add food's area to cell's area
+            const float oldRadius = playerCell.getRadius();
+            const float foodRadius = food.getRadius();
+            const float newRadius = std::sqrt(oldRadius * oldRadius + foodRadius * foodRadius);
+
+            playerCell.setRadius(newRadius);
+            playerCell.setOrigin(newRadius, newRadius);
+
+            // move food offscreen (fix later w list)
+            food.setPosition(-100.f, -100.f);
+        }
+
         // clear old frame
         window.clear(sf::Color(30, 35, 45));
 
