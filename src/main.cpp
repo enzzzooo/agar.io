@@ -1,4 +1,5 @@
 #include <cmath>
+#include <random>
 #include <SFML/Graphics.hpp>
 int main()
 {
@@ -6,7 +7,7 @@ int main()
 
     // game window
     sf::RenderWindow window(
-        sf::VideoMode::getDesktopMode(), "Agar.io - first cell", sf::Style::Fullscreen);
+        sf::VideoMode::getDesktopMode(), "Agar.io - first cell", sf::Style::Default);
 
     window.setFramerateLimit(60);
     sf::Clock clock;
@@ -23,8 +24,17 @@ int main()
     food.setPosition(200.f, 150.f);
     food.setFillColor(sf::Color::Yellow);
 
+    // random positions
+    std::random_device seed;
+    std::mt19937 randomEngine(seed());
+
+    // foodX(min,max)
+    std::uniform_real_distribution<float> foodX(food.getRadius(), static_cast<float>(window.getSize().x - food.getRadius()));
+    std::uniform_real_distribution<float> foodY(food.getRadius(), static_cast<float>(window.getSize().y - food.getRadius()));
+
+    food.setPosition(foodX(randomEngine), foodY(randomEngine));
     // close button
-    const float xButton = static_cast<float>(window.getSize().x - 60.f);
+    float xButton = static_cast<float>(window.getSize().x - 60.f);
 
     sf::RectangleShape closeButton(sf::Vector2f(44.f, 44.f));
     closeButton.setPosition(xButton, 16.f);
@@ -104,7 +114,7 @@ int main()
             playerCell.setOrigin(newRadius, newRadius);
 
             // move food offscreen (fix later w list)
-            food.setPosition(-100.f, -100.f);
+            food.setPosition(foodX(randomEngine), foodY(randomEngine));
         }
 
         // clear old frame

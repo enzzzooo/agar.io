@@ -210,6 +210,8 @@ CMakeFiles/agar.dir/src/main.cpp.o: /home/user/Documents/cplusplus/agar.io/src/m
   /usr/include/c++/16/bits/postypes.h \
   /usr/include/c++/16/bits/predefined_ops.h \
   /usr/include/c++/16/bits/ptr_traits.h \
+  /usr/include/c++/16/bits/random.h \
+  /usr/include/c++/16/bits/random.tcc \
   /usr/include/c++/16/bits/range_access.h \
   /usr/include/c++/16/bits/requires_hosted.h \
   /usr/include/c++/16/bits/specfun.h \
@@ -228,6 +230,7 @@ CMakeFiles/agar.dir/src/main.cpp.o: /home/user/Documents/cplusplus/agar.io/src/m
   /usr/include/c++/16/bits/stl_iterator_base_types.h \
   /usr/include/c++/16/bits/stl_map.h \
   /usr/include/c++/16/bits/stl_multimap.h \
+  /usr/include/c++/16/bits/stl_numeric.h \
   /usr/include/c++/16/bits/stl_pair.h \
   /usr/include/c++/16/bits/stl_tempbuf.h \
   /usr/include/c++/16/bits/stl_tree.h \
@@ -250,6 +253,7 @@ CMakeFiles/agar.dir/src/main.cpp.o: /home/user/Documents/cplusplus/agar.io/src/m
   /usr/include/c++/16/cmath \
   /usr/include/c++/16/concepts \
   /usr/include/c++/16/cstddef \
+  /usr/include/c++/16/cstdint \
   /usr/include/c++/16/cstdio \
   /usr/include/c++/16/cstdlib \
   /usr/include/c++/16/ctime \
@@ -272,10 +276,13 @@ CMakeFiles/agar.dir/src/main.cpp.o: /home/user/Documents/cplusplus/agar.io/src/m
   /usr/include/c++/16/locale \
   /usr/include/c++/16/map \
   /usr/include/c++/16/new \
+  /usr/include/c++/16/numeric \
   /usr/include/c++/16/ostream \
   /usr/include/c++/16/pstl/execution_defs.h \
   /usr/include/c++/16/pstl/glue_algorithm_defs.h \
+  /usr/include/c++/16/pstl/glue_numeric_defs.h \
   /usr/include/c++/16/pstl/pstl_config.h \
+  /usr/include/c++/16/random \
   /usr/include/c++/16/stdexcept \
   /usr/include/c++/16/streambuf \
   /usr/include/c++/16/string \
@@ -308,6 +315,7 @@ CMakeFiles/agar.dir/src/main.cpp.o: /home/user/Documents/cplusplus/agar.io/src/m
   /usr/include/c++/16/x86_64-redhat-linux/bits/gthr-default.h \
   /usr/include/c++/16/x86_64-redhat-linux/bits/gthr.h \
   /usr/include/c++/16/x86_64-redhat-linux/bits/messages_members.h \
+  /usr/include/c++/16/x86_64-redhat-linux/bits/opt_random.h \
   /usr/include/c++/16/x86_64-redhat-linux/bits/os_defines.h \
   /usr/include/c++/16/x86_64-redhat-linux/bits/time_members.h \
   /usr/include/ctype.h \
@@ -494,8 +502,6 @@ agar: /lib64/ld-linux-x86-64.so.2 \
 
 /usr/include/c++/16/tr1/special_function_util.h:
 
-/usr/include/c++/16/tr1/poly_laguerre.tcc:
-
 /usr/include/c++/16/tr1/legendre_function.tcc:
 
 /usr/lib64/libsfml-window.so.2.6.2:
@@ -507,6 +513,12 @@ agar: /lib64/ld-linux-x86-64.so.2 \
 /usr/include/c++/16/string:
 
 /usr/include/c++/16/streambuf:
+
+/usr/include/c++/16/random:
+
+/usr/include/c++/16/pstl/glue_numeric_defs.h:
+
+/usr/include/c++/16/numeric:
 
 /usr/include/c++/16/limits:
 
@@ -628,6 +640,8 @@ agar: /lib64/ld-linux-x86-64.so.2 \
 
 /usr/include/c++/16/cstdlib:
 
+/usr/include/c++/16/bits/random.tcc:
+
 /usr/include/SFML/Window/Export.hpp:
 
 CMakeFiles/agar.dir/src/main.cpp.o:
@@ -655,6 +669,12 @@ CMakeFiles/agar.dir/src/main.cpp.o:
 /usr/include/SFML/System/ThreadLocal.hpp:
 
 /usr/include/c++/16/bits/ios_base.h:
+
+/usr/include/c++/16/pstl/glue_algorithm_defs.h:
+
+/usr/include/c++/16/debug/assertions.h:
+
+/usr/include/SFML/Window/Clipboard.hpp:
 
 /usr/include/SFML/Graphics/Texture.hpp:
 
@@ -700,8 +720,6 @@ CMakeFiles/agar.dir/src/main.cpp.o:
 
 /usr/include/SFML/System/ThreadLocalPtr.hpp:
 
-/usr/include/c++/16/bits/basic_ios.tcc:
-
 /usr/include/SFML/Graphics/Rect.inl:
 
 /usr/include/c++/16/bits/uses_allocator_args.h:
@@ -735,6 +753,8 @@ CMakeFiles/agar.dir/src/main.cpp.o:
 /usr/include/c++/16/x86_64-redhat-linux/bits/c++locale.h:
 
 /usr/include/c++/16/bits/std_abs.h:
+
+/usr/include/c++/16/x86_64-redhat-linux/bits/opt_random.h:
 
 /usr/include/SFML/Graphics/RectangleShape.hpp:
 
@@ -1018,6 +1038,10 @@ CMakeFiles/agar.dir/src/main.cpp.o:
 
 /usr/include/c++/16/bits/char_traits.h:
 
+/usr/include/c++/16/exception:
+
+/usr/include/c++/16/bits/random.h:
+
 /usr/include/c++/16/bits/concept_check.h:
 
 /usr/include/c++/16/bits/cpp_type_traits.h:
@@ -1088,6 +1112,14 @@ CMakeFiles/agar.dir/src/main.cpp.o:
 
 /usr/include/c++/16/bits/stl_algobase.h:
 
+/usr/include/c++/16/debug/debug.h:
+
+/usr/include/asm-generic/types.h:
+
+/usr/include/asm-generic/bitsperlong.h:
+
+/usr/include/c++/16/bits/stl_bvector.h:
+
 /usr/include/asm-generic/posix_types.h:
 
 /usr/include/c++/16/bits/uses_allocator.h:
@@ -1101,6 +1133,10 @@ CMakeFiles/agar.dir/src/main.cpp.o:
 /usr/include/c++/16/bits/stl_iterator.h:
 
 /usr/include/c++/16/bits/stl_iterator_base_types.h:
+
+/usr/include/c++/16/tr1/poly_laguerre.tcc:
+
+/usr/include/c++/16/bits/stl_numeric.h:
 
 /usr/include/bits/locale.h:
 
@@ -1124,6 +1160,10 @@ CMakeFiles/agar.dir/src/main.cpp.o:
 
 /usr/include/c++/16/cstddef:
 
+/usr/include/c++/16/bits/basic_ios.tcc:
+
+/usr/include/c++/16/cstdint:
+
 /usr/include/c++/16/cstdio:
 
 /usr/lib64/libc_nonshared.a:
@@ -1133,19 +1173,3 @@ CMakeFiles/agar.dir/src/main.cpp.o:
 /usr/include/linux/sched/types.h:
 
 /usr/include/c++/16/cwchar:
-
-/usr/include/c++/16/pstl/glue_algorithm_defs.h:
-
-/usr/include/SFML/Window/Clipboard.hpp:
-
-/usr/include/c++/16/debug/assertions.h:
-
-/usr/include/asm-generic/types.h:
-
-/usr/include/asm-generic/bitsperlong.h:
-
-/usr/include/c++/16/bits/stl_bvector.h:
-
-/usr/include/c++/16/debug/debug.h:
-
-/usr/include/c++/16/exception:
