@@ -18,6 +18,15 @@ int main()
     playerCell.setPosition(window.getSize().x / 2.f, window.getSize().y / 2.f);
     playerCell.setFillColor(sf::Color(75, 190, 90));
 
+    // camera
+    sf::View camera(sf::FloatRect(
+        0.f,
+        0.f,
+        static_cast<float>(window.getSize().x),
+        static_cast<float>(window.getSize().y)));
+    camera.setCenter(playerCell.getPosition());
+    window.setView(camera);
+
     // food
     sf::CircleShape food(8.f);
     food.setOrigin(8.f, 8.f);
@@ -77,8 +86,9 @@ int main()
                 const float width = static_cast<float>(event.size.width);
                 const float height = static_cast<float>(event.size.height);
 
-                window.setView(sf::View(sf::FloatRect(0.f, 0.f, width, height)));
-
+                camera.setSize(width, height);
+                camera.setCenter(playerCell.getPosition());
+                window.setView(camera);
                 xButton = width - 60.f;
                 closeButton.setPosition(xButton, 16.f);
                 xLine1.setPosition(xButton + 22.f, 38.f);
@@ -95,11 +105,11 @@ int main()
         // 60 fps, each frame is 1/60 second, cell moves 3.7 pixels
         const float deltaTime = clock.restart().asSeconds();
         // speed of players cell
-        const float cellSpeed = 500.f;
+        const float cellSpeed = 400.f;
 
         // move player toward mouse
         const sf::Vector2i mousePixel = sf::Mouse::getPosition(window);
-        const sf::Vector2f mousePosition(static_cast<float>(mousePixel.x), static_cast<float>(mousePixel.y));
+        const sf::Vector2f mousePosition = window.mapPixelToCoords(mousePixel);
         const sf::Vector2f playerPosition = playerCell.getPosition();
         const float dx = mousePosition.x - playerPosition.x;
         const float dy = mousePosition.y - playerPosition.y;
@@ -113,6 +123,8 @@ int main()
         {
             playerCell.setPosition(mousePosition);
         }
+        camera.setCenter(playerCell.getPosition());
+        window.setView(camera);
 
         // player eating food
         const sf::Vector2f foodPosition = food.getPosition();
@@ -147,7 +159,16 @@ int main()
         {
             sf::Vertex line[] = {
                 sf::Vertex(sf::Vector2f(x, 0.f), gridColor),
-                sf::Vertex(sf::Vector2f(x, static_cast<float>(window.getSize().y)), gridColor)} window.draw(line, 2, sf::Lines);
+                sf::Vertex(sf::Vector2f(x, static_cast<float>(window.getSize().y)), gridColor)};
+            window.draw(line, 2, sf::Lines);
+        }
+        // Horizontal grid lines
+        for (float y = 0.f; y < window.getSize().y; y += gridSpacing)
+        {
+            sf::Vertex line[] = {
+                sf::Vertex(sf::Vector2f(0.f, y), gridColor),
+                sf::Vertex(sf::Vector2f(static_cast<float>(window.getSize().x), y), gridColor)};
+            window.draw(line, 2, sf::Lines);
         }
         window.draw(playerCell);
         window.draw(food);
