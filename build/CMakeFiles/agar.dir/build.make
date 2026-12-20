@@ -76,15 +76,15 @@ CMakeFiles/agar.dir/src/main.cpp.o: CMakeFiles/agar.dir/flags.make
 CMakeFiles/agar.dir/src/main.cpp.o: /home/user/Documents/cplusplus/agar.io/src/main.cpp
 CMakeFiles/agar.dir/src/main.cpp.o: CMakeFiles/agar.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/user/Documents/cplusplus/agar.io/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/agar.dir/src/main.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/agar.dir/src/main.cpp.o -MF CMakeFiles/agar.dir/src/main.cpp.o.d -o CMakeFiles/agar.dir/src/main.cpp.o -c /home/user/Documents/cplusplus/agar.io/src/main.cpp
+	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/agar.dir/src/main.cpp.o -MF CMakeFiles/agar.dir/src/main.cpp.o.d -o CMakeFiles/agar.dir/src/main.cpp.o -c /home/user/Documents/cplusplus/agar.io/src/main.cpp
 
 CMakeFiles/agar.dir/src/main.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/agar.dir/src/main.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/user/Documents/cplusplus/agar.io/src/main.cpp > CMakeFiles/agar.dir/src/main.cpp.i
+	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/user/Documents/cplusplus/agar.io/src/main.cpp > CMakeFiles/agar.dir/src/main.cpp.i
 
 CMakeFiles/agar.dir/src/main.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/agar.dir/src/main.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/user/Documents/cplusplus/agar.io/src/main.cpp -o CMakeFiles/agar.dir/src/main.cpp.s
+	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/user/Documents/cplusplus/agar.io/src/main.cpp -o CMakeFiles/agar.dir/src/main.cpp.s
 
 # Object files for target agar
 agar_OBJECTS = \

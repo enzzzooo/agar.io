@@ -1,1 +1,1 @@
-/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/agar.dir/link.d CMakeFiles/agar.dir/src/main.cpp.o -o agar  /usr/lib64/libsfml-graphics.so.2.6.2 /usr/lib64/libsfml-window.so.2.6.2 /usr/lib64/libsfml-system.so.2.6.2
+/usr/bin/g++ -Wl,--dependency-file=CMakeFiles/agar.dir/link.d CMakeFiles/agar.dir/src/main.cpp.o -o agar  /usr/lib64/libsfml-graphics.so.2.6.2 /usr/lib64/libsfml-window.so.2.6.2 /usr/lib64/libsfml-system.so.2.6.2
