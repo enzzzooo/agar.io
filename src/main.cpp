@@ -3,7 +3,7 @@
 #include <SFML/Graphics.hpp>
 int main()
 {
-    // setup
+    // SETUP
 
     // game window
     sf::RenderWindow window(
@@ -33,6 +33,7 @@ int main()
     std::uniform_real_distribution<float> foodY(food.getRadius(), static_cast<float>(window.getSize().y - food.getRadius()));
 
     food.setPosition(foodX(randomEngine), foodY(randomEngine));
+
     // close button
     float xButton = static_cast<float>(window.getSize().x - 60.f);
 
@@ -51,6 +52,10 @@ int main()
     xLine2.setPosition(xButton + 22.f, 38.f);
     xLine2.setFillColor(sf::Color::White);
     xLine2.setRotation(-45.f);
+
+    const float gridSpacing = 50.f;
+    const sf::Color gridColor(220, 220, 220);
+    // GAME LOOP
     // keep game running until the user closes the window
     while (window.isOpen())
     {
@@ -67,6 +72,21 @@ int main()
             {
                 window.close();
             }
+            else if (event.type == sf::Event::Resized)
+            {
+                const float width = static_cast<float>(event.size.width);
+                const float height = static_cast<float>(event.size.height);
+
+                window.setView(sf::View(sf::FloatRect(0.f, 0.f, width, height)));
+
+                xButton = width - 60.f;
+                closeButton.setPosition(xButton, 16.f);
+                xLine1.setPosition(xButton + 22.f, 38.f);
+                xLine2.setPosition(xButton + 22.f, 38.f);
+
+                foodX = std::uniform_real_distribution<float>(food.getRadius(), width - food.getRadius());
+                foodY = std::uniform_real_distribution<float>(food.getRadius(), height - food.getRadius());
+            }
             else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left && closeButton.getGlobalBounds().contains(static_cast<float>(event.mouseButton.x), static_cast<float>(event.mouseButton.y)))
             {
                 window.close();
@@ -75,7 +95,7 @@ int main()
         // 60 fps, each frame is 1/60 second, cell moves 3.7 pixels
         const float deltaTime = clock.restart().asSeconds();
         // speed of players cell
-        const float cellSpeed = 220.f;
+        const float cellSpeed = 500.f;
 
         // move player toward mouse
         const sf::Vector2i mousePixel = sf::Mouse::getPosition(window);
@@ -118,9 +138,17 @@ int main()
         }
 
         // clear old frame
-        window.clear(sf::Color(30, 35, 45));
+        window.clear(sf::Color::White);
 
+        // DRAWING SECTION
         // things in frame
+        // Vertical Grid Lines
+        for (float x = 0.f; x < window.getSize().x; x += gridSpacing)
+        {
+            sf::Vertex line[] = {
+                sf::Vertex(sf::Vector2f(x, 0.f), gridColor),
+                sf::Vertex(sf::Vector2f(x, static_cast<float>(window.getSize().y)), gridColor)} window.draw(line, 2, sf::Lines);
+        }
         window.draw(playerCell);
         window.draw(food);
         window.draw(closeButton);
