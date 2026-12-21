@@ -1,6 +1,8 @@
 #include <cmath>
 #include <random>
 #include <SFML/Graphics.hpp>
+#include "render.hpp"
+
 int main()
 {
     // SETUP
@@ -148,35 +150,6 @@ int main()
             // move food offscreen (fix later w list)
             food.setPosition(foodX(randomEngine), foodY(randomEngine));
         }
-
-        // clear old frame
-        window.clear(sf::Color::White);
-
-        // DRAWING SECTION
-        // things in frame
-        // Vertical Grid Lines
-        for (float x = 0.f; x < window.getSize().x; x += gridSpacing)
-        {
-            sf::Vertex line[] = {
-                sf::Vertex(sf::Vector2f(x, 0.f), gridColor),
-                sf::Vertex(sf::Vector2f(x, static_cast<float>(window.getSize().y)), gridColor)};
-            window.draw(line, 2, sf::Lines);
-        }
-        // Horizontal grid lines
-        for (float y = 0.f; y < window.getSize().y; y += gridSpacing)
-        {
-            sf::Vertex line[] = {
-                sf::Vertex(sf::Vector2f(0.f, y), gridColor),
-                sf::Vertex(sf::Vector2f(static_cast<float>(window.getSize().x), y), gridColor)};
-            window.draw(line, 2, sf::Lines);
-        }
-        window.draw(playerCell);
-        window.draw(food);
-        window.draw(closeButton);
-        window.draw(xLine1);
-        window.draw(xLine2);
-
-        // last line, redraws frame
-        window.display();
+        drawGame(window, playerCell, food, closeButton, xLine1, xLine2, gridSpacing, gridColor);
     }
 }
