@@ -2,6 +2,7 @@
 #include <random>
 #include <SFML/Graphics.hpp>
 #include "render.hpp"
+#include "player_movement.hpp"
 
 int main()
 {
@@ -109,24 +110,7 @@ int main()
         // speed of players cell
         const float cellSpeed = 400.f;
 
-        // move player toward mouse
-        const sf::Vector2i mousePixel = sf::Mouse::getPosition(window);
-        const sf::Vector2f mousePosition = window.mapPixelToCoords(mousePixel);
-        const sf::Vector2f playerPosition = playerCell.getPosition();
-        const float dx = mousePosition.x - playerPosition.x;
-        const float dy = mousePosition.y - playerPosition.y;
-        const float distance = std::sqrt(dx * dx + dy * dy);
-        const float step = cellSpeed * deltaTime;
-        if (distance > step && distance > 0.f)
-        {
-            playerCell.move(dx / distance * step, dy / distance * step);
-        }
-        else
-        {
-            playerCell.setPosition(mousePosition);
-        }
-        camera.setCenter(playerCell.getPosition());
-        window.setView(camera);
+        movePlayerTowardMouse(window, playerCell, camera, cellSpeed, deltaTime);
 
         // player eating food
         const sf::Vector2f foodPosition = food.getPosition();

@@ -5,5 +5,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
 
-add_executable(agar src/main.cpp src/render.cpp)
+add_executable(agar src/main.cpp src/render.cpp
+    src/player_movement.cpp)
 target_link_libraries(agar PRIVATE sfml-graphics sfml-window sfml-system)
