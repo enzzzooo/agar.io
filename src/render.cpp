@@ -17,9 +17,9 @@ void drawGame(
     // DRAWING SECTION
     // things in frame
     // & is pass by reference not by copy
-    const sf::View &view = window.getView();
-    const sf::Vector2f center = view.getCenter();
-    const sf::Vector2f size = view.getSize();
+    const sf::View worldView = window.getView();
+    const sf::Vector2f center = worldView.getCenter();
+    const sf::Vector2f size = worldView.getSize();
 
     const float left = center.x - size.x / 2.f;
     const float right = center.x + size.x / 2.f;
@@ -45,10 +45,17 @@ void drawGame(
 
     window.draw(playerCell);
     window.draw(food);
+
+    const sf::View uiView(sf::FloatRect(
+        0.f, 0.f,
+        static_cast<float>(window.getSize().x),
+        static_cast<float>(window.getSize().y)));
+    window.setView(uiView);
     window.draw(closeButton);
     window.draw(xLine1);
     window.draw(xLine2);
 
+    window.setView(worldView);
     // last line, redraws frame
     window.display();
 }
