@@ -1,3 +1,0 @@
-/home/user/Documents/cplusplus/agar.io/build/CMakeFiles/agar.dir
-/home/user/Documents/cplusplus/agar.io/build/CMakeFiles/edit_cache.dir
-/home/user/Documents/cplusplus/agar.io/build/CMakeFiles/rebuild_cache.dir
