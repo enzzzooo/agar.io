@@ -3,7 +3,7 @@
 #include <SFML/Graphics.hpp>
 #include "render.hpp"
 #include "player_movement.hpp"
-
+#include <vector>
 int main()
 {
     // SETUP
@@ -31,20 +31,31 @@ int main()
     window.setView(camera);
 
     // food
-    sf::CircleShape food(8.f);
-    food.setOrigin(8.f, 8.f);
-    food.setPosition(200.f, 150.f);
-    food.setFillColor(sf::Color::Yellow);
+    // size of each food pellet
+    constexpr float foodRadius = 8.f;
+    constexpr int foodCount = 100;
+    // list to hold all pellets
+    std::vector<sf::CircleShape> foods;
+    // reserve space for 100
+    foods.reserve(foodCount);
 
     // random positions
     std::random_device seed;
     std::mt19937 randomEngine(seed());
 
-    // foodX(min,max)
-    std::uniform_real_distribution<float> foodX(food.getRadius(), static_cast<float>(window.getSize().x - food.getRadius()));
-    std::uniform_real_distribution<float> foodY(food.getRadius(), static_cast<float>(window.getSize().y - food.getRadius()));
+    // chooce random x and y positions inside the starting window
+    std::uniform_real_distribution<float> foodX(foodRadius, static_cast<float>(window.getSize().x - foodRadius));
+    std::uniform_real_distribution<float> foodY(foodRadius, static_cast<float>(window.getSize().y - foodRadius));
 
-    food.setPosition(foodX(randomEngine), foodY(randomEngine));
+    // create and position each pellet
+    for (int i = 0; i < foodCount; i++)
+    {
+        foods.emplace_back(foodRadius);
+        foods.back().setOrigin(foodRadius, foodRadius);
+        foods.back().setFillColor(sf::Color::Yellow);
+        // pick random spot for this pellet
+        foods.back().setPosition(foodX(randomEngine), foodY(randomEngine));
+    }
 
     // close button
     float xButton = static_cast<float>(window.getSize().x - 60.f);
@@ -99,8 +110,8 @@ int main()
                 xLine1.setPosition(xButton + 22.f, 38.f);
                 xLine2.setPosition(xButton + 22.f, 38.f);
 
-                foodX = std::uniform_real_distribution<float>(food.getRadius(), width - food.getRadius());
-                foodY = std::uniform_real_distribution<float>(food.getRadius(), height - food.getRadius());
+                foodX = std::uniform_real_distribution<float>(foodRadius, width - foodRadius);
+                foodY = std::uniform_real_distribution<float>(foodRadius, height - foodRadius);
             }
             else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left && closeButton.getGlobalBounds().contains(static_cast<float>(event.mouseButton.x), static_cast<float>(event.mouseButton.y)))
             {
@@ -115,27 +126,34 @@ int main()
         movePlayerTowardMouse(window, playerCell, camera, currentSpeed, cellSpeed, deltaTime);
 
         // player eating food
-        const sf::Vector2f foodPosition = food.getPosition();
-        const sf::Vector2f cellPosition = playerCell.getPosition();
-
-        const float dxToFood = foodPosition.x - cellPosition.x;
-        const float dyToFood = foodPosition.y - cellPosition.y;
-
-        const float distanceToFood = std::sqrt(dxToFood * dxToFood + dyToFood * dyToFood);
-
-        if (distanceToFood <= playerCell.getRadius() + food.getRadius())
+        // foodIterator: std::vector<sf::CircleShape>::iterator
+        for (auto foodIt = foods.begin(); foodIt != foods.end();)
         {
-            // add food's area to cell's area
-            const float oldRadius = playerCell.getRadius();
-            const float foodRadius = food.getRadius();
-            const float newRadius = std::sqrt(oldRadius * oldRadius + foodRadius * foodRadius);
+            const sf::Vector2f foodPosition = foodIt->getPosition();
+            const sf::Vector2f cellPosition = playerCell.getPosition();
 
-            playerCell.setRadius(newRadius);
-            playerCell.setOrigin(newRadius, newRadius);
+            const float dxToFood = foodPosition.x - cellPosition.x;
+            const float dyToFood = foodPosition.y - cellPosition.y;
 
-            // move food offscreen (fix later w list)
-            food.setPosition(foodX(randomEngine), foodY(randomEngine));
+            const float distanceToFood = std::sqrt(dxToFood * dxToFood + dyToFood * dyToFood);
+
+            if (distanceToFood <= playerCell.getRadius() + foodIt->getRadius())
+            {
+                // add food's area to cell's area
+                const float oldRadius = playerCell.getRadius();
+                const float foodRadius = foodIt->getRadius();
+                const float newRadius = std::sqrt(oldRadius * oldRadius + foodRadius * foodRadius);
+
+                playerCell.setRadius(newRadius);
+                playerCell.setOrigin(newRadius, newRadius);
+
+                foodIt = foods.erase(foodIt);
+            }
+            else
+            {
+                ++foodIt;
+            }
         }
-        drawGame(window, playerCell, food, closeButton, xLine1, xLine2, gridSpacing, gridColor);
+        drawGame(window, playerCell, foods, closeButton, xLine1, xLine2, gridSpacing, gridColor);
     }
 }

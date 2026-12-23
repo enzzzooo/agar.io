@@ -1,10 +1,10 @@
 #pragma once
 #include <SFML/Graphics.hpp>
-
+#include <vector>
 void drawGame(
     sf::RenderWindow &window,
     const sf::CircleShape &playerCell,
-    const sf::CircleShape &food,
+    const std::vector<sf::CircleShape> foods,
     const sf::RectangleShape &closeButton,
     const sf::RectangleShape &xLine1,
     const sf::RectangleShape &xLine2,

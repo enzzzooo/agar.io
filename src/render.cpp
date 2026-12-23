@@ -1,10 +1,10 @@
 #include "render.hpp"
 #include <cmath>
-
+#include <vector>
 void drawGame(
     sf::RenderWindow &window,
     const sf::CircleShape &playerCell,
-    const sf::CircleShape &food,
+    const std::vector<sf::CircleShape> foods,
     const sf::RectangleShape &closeButton,
     const sf::RectangleShape &xLine1,
     const sf::RectangleShape &xLine2,
@@ -44,7 +44,11 @@ void drawGame(
     }
 
     window.draw(playerCell);
-    window.draw(food);
+    // draw can only draw one object at a time, so foods or anything has to be broken down into one object for drawing
+    for (const sf::CircleShape &food : foods)
+    {
+        window.draw(food);
+    }
 
     const sf::View uiView(sf::FloatRect(
         0.f, 0.f,
