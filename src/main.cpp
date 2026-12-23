@@ -43,16 +43,23 @@ int main()
     std::random_device seed;
     std::mt19937 randomEngine(seed());
 
-    // chooce random x and y positions inside the starting window
+    // choose random x and y positions inside the starting window
     std::uniform_real_distribution<float> foodX(foodRadius, static_cast<float>(window.getSize().x - foodRadius));
     std::uniform_real_distribution<float> foodY(foodRadius, static_cast<float>(window.getSize().y - foodRadius));
 
+    // choose random color from the color palette
+    const std::vector<sf::Color> foodColors = {
+        sf::Color(240, 80, 80),
+        sf::Color(80, 200, 100),
+        sf::Color(80, 140, 240),
+        sf::Color(240, 190, 60)};
+    std::uniform_int_distribution<int> randomColor(0, static_cast<int>(foodColors.size()) - 1);
     // create and position each pellet
     for (int i = 0; i < foodCount; i++)
     {
         foods.emplace_back(foodRadius);
         foods.back().setOrigin(foodRadius, foodRadius);
-        foods.back().setFillColor(sf::Color::Yellow);
+        foods.back().setFillColor(foodColors[randomColor(randomEngine)]);
         // pick random spot for this pellet
         foods.back().setPosition(foodX(randomEngine), foodY(randomEngine));
     }
