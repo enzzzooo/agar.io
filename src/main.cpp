@@ -67,6 +67,8 @@ int main()
 
     const float gridSpacing = 50.f;
     const sf::Color gridColor(220, 220, 220);
+
+    float currentSpeed = 0.f;
     // GAME LOOP
     // keep game running until the user closes the window
     while (window.isOpen())
@@ -110,7 +112,7 @@ int main()
         // speed of players cell
         const float cellSpeed = 400.f;
 
-        movePlayerTowardMouse(window, playerCell, camera, cellSpeed, deltaTime);
+        movePlayerTowardMouse(window, playerCell, camera, currentSpeed, cellSpeed, deltaTime);
 
         // player eating food
         const sf::Vector2f foodPosition = food.getPosition();
