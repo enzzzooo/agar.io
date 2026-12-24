@@ -2,33 +2,34 @@
 #include <cmath>
 #include <algorithm>
 
-void movePlayerTowardMouse(sf::RenderWindow &window, sf::CircleShape &playerCell, sf::View &camera, float &currentSpeed, float cellSpeed, float deltaTime)
+void movePlayerTowardMouse(sf::RenderWindow &window, sf::CircleShape &playerCell, sf::View &camera, sf::Vector2f &velocity, float cellSpeed, float deltaTime)
 {
     const sf::Vector2i mousePixel = sf::Mouse::getPosition(window);
     const sf::Vector2f screenCenter(static_cast<float>(window.getSize().x) / 2.f, static_cast<float>(window.getSize().y) / 2.f);
 
+    // mouse position
     const float dx = static_cast<float>(mousePixel.x) - screenCenter.x;
+    // mouse position
     const float dy = static_cast<float>(mousePixel.y) - screenCenter.y;
     const float distance = std::sqrt(dx * dx + dy * dy);
-    const float acceleration = 800.f;
-    const float targetSpeed = distance > 0.f ? cellSpeed : 0.f;
+    const float acceleration = 300.f;
+    //
+    const sf::Vector2f targetVelocity = distance > 0.f ? sf::Vector2f(dx / distance * cellSpeed, dy / distance * cellSpeed) : sf::Vector2f(0.f, 0.f);
 
-    // moves currentSpeed toward targetSpeed gradually
-    if (currentSpeed < targetSpeed)
+    // moves currentVelocity toward targetVelocity gradually
+    const sf::Vector2f velocityDiff = targetVelocity - velocity;
+    const float differenceLength = std::sqrt(velocityDiff.x * velocityDiff.x + velocityDiff.y * velocityDiff.y);
+    const float maxVelocityChange = acceleration * deltaTime;
+    if (differenceLength > maxVelocityChange && differenceLength > 0.f)
     {
+        velocity += velocityDiff / differenceLength * maxVelocityChange;
+    }
+    else
+    {
+        velocity = targetVelocity;
+    }
+    playerCell.move(velocity.x * deltaTime, velocity.y * deltaTime);
 
-        currentSpeed = std::min(currentSpeed + acceleration * deltaTime, targetSpeed);
-    }
-    else if (currentSpeed > targetSpeed)
-    {
-        currentSpeed = std::max(currentSpeed - acceleration * deltaTime, targetSpeed);
-    }
-    if (distance > 0.f)
-    {
-        const float step = cellSpeed * deltaTime;
-        // move cell
-        playerCell.move(dx / distance * step, dy / distance * step);
-    }
     // Follow the cell only when it leaves the center area
     // Cell distance from center
     const sf::Vector2f playerCellOffset = playerCell.getPosition() - camera.getCenter();
