@@ -57,31 +57,7 @@ void movePlayerTowardMouse(sf::RenderWindow &window, const sf::Vector2f &worldSi
         const float distanceBeyondZone = offsetDistance - deadZoneRadius;
         camera.move(playerCellOffset.x / offsetDistance * distanceBeyondZone, playerCellOffset.y / offsetDistance * distanceBeyondZone);
     }
-
-    sf::Vector2f cameraCenter = camera.getCenter();
-    const sf::Vector2f cameraSize = camera.getSize();
-    // size of view (someone's monitor) compared to world size
-    // normal case
-    if (cameraSize.x < worldSize.x)
-    {
-        // clamp is a range function, lo - val - high. returns lo or high if its out of range
-        cameraCenter.x = std::clamp(
-            cameraCenter.x, cameraSize.x / 2.f, worldSize.x - cameraSize.x / 2.f);
-    }
-    else
-    // monitor is bigger than world; very big monitor
-    {
-        cameraCenter.x = worldSize.x / 2.f;
-    }
-    if (cameraSize.y < worldSize.y)
-    {
-        cameraCenter.y = std::clamp(cameraCenter.y,
-                                    cameraSize.y / 2.f, worldSize.y - cameraSize.y / 2.f);
-    }
-    else
-    {
-        cameraCenter.y = worldSize.y / 2.f;
-    }
-    camera.setCenter(cameraCenter);
+    // keeps camera always centered on cell, even at border wall
+    camera.setCenter(playerCell.getPosition());
     window.setView(camera);
 }
