@@ -15,15 +15,11 @@ void movePlayerTowardMouse(sf::RenderWindow &window, sf::CircleShape &playerCell
     const float acceleration = 10000.f;
 
     // 5% from center of screen
-    const float slowZoneRadius = static_cast<float>(window.getSize().x) * 0.05f;
-    const float slowZoneY = static_cast<float>(window.getSize().y) * 0.05f;
+    const float slowZoneRadius = std::min(static_cast<float>(window.getSize().x) * 0.05f, static_cast<float>(window.getSize().y) * 0.05f);
 
     // 0 at center, 1 at edge of box
-    const float xFactor = std::abs(dx) / slowZoneX;
-    const float yFactor = std::abs(dy) / slowZoneY;
+    const float speedFactor = std::min(1.f, distance / slowZoneRadius);
 
-    //
-    const float speedFactor = std::min(1.f, std::max(xFactor, yFactor));
     const float targetSpeed = cellSpeed * speedFactor;
 
     const sf::Vector2f targetVelocity = distance > 0.f ? sf::Vector2f(dx / distance * targetSpeed, dy / distance * targetSpeed) : sf::Vector2f(0.f, 0.f);
@@ -45,30 +41,13 @@ void movePlayerTowardMouse(sf::RenderWindow &window, sf::CircleShape &playerCell
     // Follow the cell only when it leaves the center area
     // Cell distance from center
     const sf::Vector2f playerCellOffset = playerCell.getPosition() - camera.getCenter();
+    const float offsetDistance = std::sqrt(playerCellOffset.x * playerCellOffset.x + playerCellOffset.y * playerCellOffset.y);
 
-    const float deadZoneX = static_cast<float>(window.getSize().x) * 0.005f;
-    const float deadZoneY = static_cast<float>(window.getSize().y) * 0.005f;
-    float cameraMoveX = 0.f;
-    float cameraMoveY = 0.f;
-
-    //
-    if (playerCellOffset.x > deadZoneX)
+    const float deadZoneRadius = std::min(static_cast<float>(window.getSize().x) * 0.005f, static_cast<float>(window.getSize().y) * 0.005f);
+    if (offsetDistance > deadZoneRadius)
     {
-        cameraMoveX = playerCellOffset.x - deadZoneX;
+        const float distanceBeyondZone = offsetDistance - deadZoneRadius;
+        camera.move(playerCellOffset.x / offsetDistance * distanceBeyondZone, playerCellOffset.y / offsetDistance * distanceBeyondZone);
     }
-    else if (playerCellOffset.x < -deadZoneX)
-    {
-        cameraMoveX = playerCellOffset.x + deadZoneX;
-    }
-    if (playerCellOffset.y > deadZoneY)
-    {
-        cameraMoveY = playerCellOffset.y - deadZoneY;
-    }
-    else if (playerCellOffset.y < -deadZoneY)
-    {
-        cameraMoveY = playerCellOffset.y + deadZoneY;
-    }
-
-    camera.move(cameraMoveX, cameraMoveY);
     window.setView(camera);
 }
