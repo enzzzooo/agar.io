@@ -12,9 +12,21 @@ void movePlayerTowardMouse(sf::RenderWindow &window, sf::CircleShape &playerCell
     // mouse position
     const float dy = static_cast<float>(mousePixel.y) - screenCenter.y;
     const float distance = std::sqrt(dx * dx + dy * dy);
-    const float acceleration = 300.f;
+    const float acceleration = 10000.f;
+
+    // 5% from center of screen
+    const float slowZoneRadius = static_cast<float>(window.getSize().x) * 0.05f;
+    const float slowZoneY = static_cast<float>(window.getSize().y) * 0.05f;
+
+    // 0 at center, 1 at edge of box
+    const float xFactor = std::abs(dx) / slowZoneX;
+    const float yFactor = std::abs(dy) / slowZoneY;
+
     //
-    const sf::Vector2f targetVelocity = distance > 0.f ? sf::Vector2f(dx / distance * cellSpeed, dy / distance * cellSpeed) : sf::Vector2f(0.f, 0.f);
+    const float speedFactor = std::min(1.f, std::max(xFactor, yFactor));
+    const float targetSpeed = cellSpeed * speedFactor;
+
+    const sf::Vector2f targetVelocity = distance > 0.f ? sf::Vector2f(dx / distance * targetSpeed, dy / distance * targetSpeed) : sf::Vector2f(0.f, 0.f);
 
     // moves currentVelocity toward targetVelocity gradually
     const sf::Vector2f velocityDiff = targetVelocity - velocity;
