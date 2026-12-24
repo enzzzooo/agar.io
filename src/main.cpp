@@ -8,17 +8,50 @@ int main()
 {
     // SETUP
 
-    // game window
+    // app window
     sf::RenderWindow window(
         sf::VideoMode::getDesktopMode(), "Agar.io - first cell", sf::Style::Default);
 
     window.setFramerateLimit(60);
     sf::Clock clock;
 
+    // ui
+    // close button
+    float xButton = static_cast<float>(window.getSize().x - 60.f);
+
+    sf::RectangleShape closeButton(sf::Vector2f(44.f, 44.f));
+    closeButton.setPosition(xButton, 16.f);
+    closeButton.setFillColor(sf::Color(180, 45, 45));
+
+    sf::RectangleShape xLine1(sf::Vector2f(3.f, 22.f));
+    xLine1.setOrigin(1.5f, 11.f);
+    xLine1.setPosition(xButton + 22.f, 38.f);
+    xLine1.setFillColor(sf::Color::White);
+    xLine1.setRotation(45.f);
+
+    sf::RectangleShape xLine2(sf::Vector2f(3.f, 22.f));
+    xLine2.setOrigin(1.5f, 11.f);
+    xLine2.setPosition(xButton + 22.f, 38.f);
+    xLine2.setFillColor(sf::Color::White);
+    xLine2.setRotation(-45.f);
+
+    // world setup
+
+    const sf::Vector2f worldSize(4000.f, 3000.f);
+    sf::RectangleShape worldBorder(worldSize);
+    worldBorder.setPosition(0.f, 0.f);
+    worldBorder.setFillColor(sf::Color::Transparent);
+    worldBorder.setOutlineThickness(-6.f);
+    worldBorder.setOutlineColor(sf::Color(60, 60, 60));
+
+    // grid
+    const float gridSpacing = 50.f;
+    const sf::Color gridColor(220, 220, 220);
+
     // player's cell
     sf::CircleShape playerCell(24.f);
     playerCell.setOrigin(24.f, 24.f);
-    playerCell.setPosition(window.getSize().x / 2.f, window.getSize().y / 2.f);
+    playerCell.setPosition(worldSize.x / 2.f, worldSize.y / 2.f);
     playerCell.setFillColor(sf::Color(75, 190, 90));
 
     // camera
@@ -43,9 +76,9 @@ int main()
     std::random_device seed;
     std::mt19937 randomEngine(seed());
 
-    // choose random x and y positions inside the starting window
-    std::uniform_real_distribution<float> foodX(foodRadius, static_cast<float>(window.getSize().x - foodRadius));
-    std::uniform_real_distribution<float> foodY(foodRadius, static_cast<float>(window.getSize().y - foodRadius));
+    // choose random x and y positions inside the window
+    std::uniform_real_distribution<float> foodX(foodRadius, worldSize.x - foodRadius);
+    std::uniform_real_distribution<float> foodY(foodRadius, worldSize.y - foodRadius);
 
     // choose random color from the color palette
     const std::vector<sf::Color> foodColors = {
@@ -63,28 +96,6 @@ int main()
         // pick random spot for this pellet
         foods.back().setPosition(foodX(randomEngine), foodY(randomEngine));
     }
-
-    // close button
-    float xButton = static_cast<float>(window.getSize().x - 60.f);
-
-    sf::RectangleShape closeButton(sf::Vector2f(44.f, 44.f));
-    closeButton.setPosition(xButton, 16.f);
-    closeButton.setFillColor(sf::Color(180, 45, 45));
-
-    sf::RectangleShape xLine1(sf::Vector2f(3.f, 22.f));
-    xLine1.setOrigin(1.5f, 11.f);
-    xLine1.setPosition(xButton + 22.f, 38.f);
-    xLine1.setFillColor(sf::Color::White);
-    xLine1.setRotation(45.f);
-
-    sf::RectangleShape xLine2(sf::Vector2f(3.f, 22.f));
-    xLine2.setOrigin(1.5f, 11.f);
-    xLine2.setPosition(xButton + 22.f, 38.f);
-    xLine2.setFillColor(sf::Color::White);
-    xLine2.setRotation(-45.f);
-
-    const float gridSpacing = 50.f;
-    const sf::Color gridColor(220, 220, 220);
 
     sf::Vector2f velocity(0.f, 0.f);
     // GAME LOOP
@@ -116,9 +127,6 @@ int main()
                 closeButton.setPosition(xButton, 16.f);
                 xLine1.setPosition(xButton + 22.f, 38.f);
                 xLine2.setPosition(xButton + 22.f, 38.f);
-
-                foodX = std::uniform_real_distribution<float>(foodRadius, width - foodRadius);
-                foodY = std::uniform_real_distribution<float>(foodRadius, height - foodRadius);
             }
             else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left && closeButton.getGlobalBounds().contains(static_cast<float>(event.mouseButton.x), static_cast<float>(event.mouseButton.y)))
             {
@@ -130,7 +138,7 @@ int main()
         // speed of players cell
         const float cellSpeed = 400.f;
 
-        movePlayerTowardMouse(window, playerCell, camera, velocity, cellSpeed, deltaTime);
+        movePlayerTowardMouse(window, worldSize, playerCell, camera, velocity, cellSpeed, deltaTime);
 
         // player eating food
         // foodIterator: std::vector<sf::CircleShape>::iterator
@@ -154,13 +162,16 @@ int main()
                 playerCell.setRadius(newRadius);
                 playerCell.setOrigin(newRadius, newRadius);
 
-                foodIt = foods.erase(foodIt);
+                // changes the pellet to another place on the map (keeps 100 pellets)
+                foodIt->setPosition(foodX(randomEngine), foodY(randomEngine));
+                foodIt->setFillColor(foodColors[randomColor(randomEngine)]);
+                ++foodIt;
             }
             else
             {
                 ++foodIt;
             }
         }
-        drawGame(window, playerCell, foods, closeButton, xLine1, xLine2, gridSpacing, gridColor);
+        drawGame(window, closeButton, xLine1, xLine2, worldBorder, gridSpacing, gridColor, playerCell, foods);
     }
 }

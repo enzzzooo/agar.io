@@ -3,13 +3,14 @@
 #include <vector>
 void drawGame(
     sf::RenderWindow &window,
-    const sf::CircleShape &playerCell,
-    const std::vector<sf::CircleShape> foods,
     const sf::RectangleShape &closeButton,
     const sf::RectangleShape &xLine1,
     const sf::RectangleShape &xLine2,
+    const sf::RectangleShape &worldBorder,
     float gridSpacing,
-    const sf::Color &gridColor)
+    const sf::Color &gridColor,
+    const sf::CircleShape &playerCell,
+    const std::vector<sf::CircleShape> &foods)
 {
 
     // clear old frame
@@ -42,7 +43,7 @@ void drawGame(
                              sf::Vertex(sf::Vector2f(right, y), gridColor)};
         window.draw(line, 2, sf::Lines);
     }
-
+    window.draw(worldBorder);
     window.draw(playerCell);
     // draw can only draw one object at a time, so foods or anything has to be broken down into one object for drawing
     for (const sf::CircleShape &food : foods)

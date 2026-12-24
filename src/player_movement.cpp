@@ -2,7 +2,7 @@
 #include <cmath>
 #include <algorithm>
 
-void movePlayerTowardMouse(sf::RenderWindow &window, sf::CircleShape &playerCell, sf::View &camera, sf::Vector2f &velocity, float cellSpeed, float deltaTime)
+void movePlayerTowardMouse(sf::RenderWindow &window, const sf::Vector2f &worldSize, sf::CircleShape &playerCell, sf::View &camera, sf::Vector2f &velocity, float cellSpeed, float deltaTime)
 {
     const sf::Vector2i mousePixel = sf::Mouse::getPosition(window);
     const sf::Vector2f screenCenter(static_cast<float>(window.getSize().x) / 2.f, static_cast<float>(window.getSize().y) / 2.f);
@@ -38,6 +38,14 @@ void movePlayerTowardMouse(sf::RenderWindow &window, sf::CircleShape &playerCell
     }
     playerCell.move(velocity.x * deltaTime, velocity.y * deltaTime);
 
+    // keep player inside game bounds
+    sf::Vector2f position = playerCell.getPosition();
+    const float radius = playerCell.getRadius();
+
+    position.x = std::clamp(position.x, radius, worldSize.x - radius);
+    position.y = std::clamp(position.y, radius, worldSize.y - radius);
+    playerCell.setPosition(position);
+
     // Follow the cell only when it leaves the center area
     // Cell distance from center
     const sf::Vector2f playerCellOffset = playerCell.getPosition() - camera.getCenter();
@@ -49,5 +57,31 @@ void movePlayerTowardMouse(sf::RenderWindow &window, sf::CircleShape &playerCell
         const float distanceBeyondZone = offsetDistance - deadZoneRadius;
         camera.move(playerCellOffset.x / offsetDistance * distanceBeyondZone, playerCellOffset.y / offsetDistance * distanceBeyondZone);
     }
+
+    sf::Vector2f cameraCenter = camera.getCenter();
+    const sf::Vector2f cameraSize = camera.getSize();
+    // size of view (someone's monitor) compared to world size
+    // normal case
+    if (cameraSize.x < worldSize.x)
+    {
+        // clamp is a range function, lo - val - high. returns lo or high if its out of range
+        cameraCenter.x = std::clamp(
+            cameraCenter.x, cameraSize.x / 2.f, worldSize.x - cameraSize.x / 2.f);
+    }
+    else
+    // monitor is bigger than world; very big monitor
+    {
+        cameraCenter.x = worldSize.x / 2.f;
+    }
+    if (cameraSize.y < worldSize.y)
+    {
+        cameraCenter.y = std::clamp(cameraCenter.y,
+                                    cameraSize.y / 2.f, worldSize.y - cameraSize.y / 2.f);
+    }
+    else
+    {
+        cameraCenter.y = worldSize.y / 2.f;
+    }
+    camera.setCenter(cameraCenter);
     window.setView(camera);
 }
