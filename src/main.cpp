@@ -41,8 +41,6 @@ int main()
     sf::RectangleShape worldBorder(worldSize);
     worldBorder.setPosition(0.f, 0.f);
     worldBorder.setFillColor(sf::Color::Transparent);
-    worldBorder.setOutlineThickness(-6.f);
-    worldBorder.setOutlineColor(sf::Color(60, 60, 60));
 
     // grid
     const float gridSpacing = 50.f;

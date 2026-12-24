@@ -19,9 +19,7 @@ void movePlayerTowardMouse(sf::RenderWindow &window, const sf::Vector2f &worldSi
 
     // 0 at center, 1 at edge of box
     const float speedFactor = std::min(1.f, distance / slowZoneRadius);
-
     const float targetSpeed = cellSpeed * speedFactor;
-
     const sf::Vector2f targetVelocity = distance > 0.f ? sf::Vector2f(dx / distance * targetSpeed, dy / distance * targetSpeed) : sf::Vector2f(0.f, 0.f);
 
     // moves currentVelocity toward targetVelocity gradually
@@ -57,7 +55,7 @@ void movePlayerTowardMouse(sf::RenderWindow &window, const sf::Vector2f &worldSi
         const float distanceBeyondZone = offsetDistance - deadZoneRadius;
         camera.move(playerCellOffset.x / offsetDistance * distanceBeyondZone, playerCellOffset.y / offsetDistance * distanceBeyondZone);
     }
+
     // keeps camera always centered on cell, even at border wall
-    camera.setCenter(playerCell.getPosition());
     window.setView(camera);
 }
