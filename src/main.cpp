@@ -17,7 +17,6 @@ int main()
     sf::Clock clock;
 
     // zoom
-    constexpr float initialPlayerRadius = 24.f;
     // starts zooming out at this cell radius value
     constexpr float zoomStartRadius = 35.f;
     constexpr float zoomSmoothing = 4.f;
@@ -59,10 +58,14 @@ int main()
     const sf::Color gridColor(220, 220, 220);
 
     // player's cell
+    constexpr float initialPlayerRadius = 24.f;
+    constexpr float playerGrowthSmoothing = 8.f;
     sf::CircleShape playerCell(initialPlayerRadius);
     playerCell.setOrigin(initialPlayerRadius, initialPlayerRadius);
     playerCell.setPosition(worldSize.x / 2.f, worldSize.y / 2.f);
     playerCell.setFillColor(sf::Color(75, 190, 90));
+    // starts as same but diverges after player eats food
+    float targetPlayerRadius = initialPlayerRadius;
 
     // camera
     // camera view size = app window size × cell-based zoom scale
@@ -76,7 +79,7 @@ int main()
 
     // food
     // size of each food pellet
-    constexpr float foodRadius = 8.f;
+    constexpr float foodRadius = 15.f;
     constexpr int foodCount = 100;
     // list to hold all pellets
     std::vector<sf::CircleShape> foods;
@@ -148,12 +151,19 @@ int main()
         }
         // 60 fps, each frame is 1/60 second, cell moves 3.7 pixels
         const float deltaTime = clock.restart().asSeconds();
+
+        const float growthBlend = 1.f - std::exp(-playerGrowthSmoothing * deltaTime);
+        const float displayedRadius = playerCell.getRadius() + (targetPlayerRadius - playerCell.getRadius()) * growthBlend;
+        playerCell.setRadius(displayedRadius);
+        playerCell.setOrigin(displayedRadius, displayedRadius);
+
         // speed of players cell
         const float cellSpeed = 400.f;
 
         const float resScale = std::max(baseViewSize.x / refWidth, baseViewSize.y / refHeight);
 
-        const float cellGrowth = std::max(1.f, playerCell.getRadius() / zoomStartRadius);
+        // how much the cell has grown past zoomStartRadius
+        const float cellGrowth = std::max(1.f, targetPlayerRadius / zoomStartRadius);
         const float viewScale = std::pow(cellGrowth, 0.4f);
 
         // * deltaTime, speed to zoom every second, not per frame, so same speed at diff frame rates;
@@ -179,12 +189,10 @@ int main()
             if (distanceToFood <= playerCell.getRadius() + foodIt->getRadius())
             {
                 // add food's area to cell's area
-                const float oldRadius = playerCell.getRadius();
+                const float oldRadius = targetPlayerRadius;
                 const float foodRadius = foodIt->getRadius();
+                targetPlayerRadius = std::sqrt(oldRadius * oldRadius + foodRadius * foodRadius);
                 const float newRadius = std::sqrt(oldRadius * oldRadius + foodRadius * foodRadius);
-
-                playerCell.setRadius(newRadius);
-                playerCell.setOrigin(newRadius, newRadius);
 
                 // changes the pellet to another place on the map (keeps 100 pellets)
                 foodIt->setPosition(foodX(randomEngine), foodY(randomEngine));
