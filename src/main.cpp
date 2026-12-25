@@ -4,6 +4,7 @@
 #include "render.hpp"
 #include "player_movement.hpp"
 #include <vector>
+#include <algorithm>
 int main()
 {
     // SETUP
@@ -15,6 +16,12 @@ int main()
     window.setFramerateLimit(60);
     sf::Clock clock;
 
+    // zoom
+    constexpr float initialPlayerRadius = 24.f;
+    constexpr float zoomStartRadius = 35.f;
+    constexpr float startingViewScale = 0.75f;
+    constexpr float maxViewScale = 1.5f;
+    sf::Vector2f baseViewSize(static_cast<float>(window.getSize().x), static_cast<float>(window.getSize().y));
     // ui
     // close button
     float xButton = static_cast<float>(window.getSize().x - 60.f);
@@ -47,17 +54,18 @@ int main()
     const sf::Color gridColor(220, 220, 220);
 
     // player's cell
-    sf::CircleShape playerCell(24.f);
-    playerCell.setOrigin(24.f, 24.f);
+    sf::CircleShape playerCell(initialPlayerRadius);
+    playerCell.setOrigin(initialPlayerRadius, initialPlayerRadius);
     playerCell.setPosition(worldSize.x / 2.f, worldSize.y / 2.f);
     playerCell.setFillColor(sf::Color(75, 190, 90));
 
     // camera
+    // camera view size = app window size × cell-based zoom scale
     sf::View camera(sf::FloatRect(
         0.f,
         0.f,
-        static_cast<float>(window.getSize().x),
-        static_cast<float>(window.getSize().y)));
+        baseViewSize.x * startingViewScale,
+        baseViewSize.y * startingViewScale));
     camera.setCenter(playerCell.getPosition());
     window.setView(camera);
 
@@ -118,7 +126,7 @@ int main()
                 const float width = static_cast<float>(event.size.width);
                 const float height = static_cast<float>(event.size.height);
 
-                camera.setSize(width, height);
+                baseViewSize = sf::Vector2f(width, height);
                 camera.setCenter(playerCell.getPosition());
                 window.setView(camera);
                 xButton = width - 60.f;
@@ -136,6 +144,10 @@ int main()
         // speed of players cell
         const float cellSpeed = 400.f;
 
+        const float growthRatio = playerCell.getRadius() / initialPlayerRadius;
+        const float viewScale = std::clamp(startingViewScale * growthRatio, startingViewScale, maxViewScale);
+
+        camera.setSize(baseViewSize.x * viewScale, baseViewSize.y * viewScale);
         movePlayerTowardMouse(window, worldSize, playerCell, camera, velocity, cellSpeed, deltaTime);
 
         // player eating food
