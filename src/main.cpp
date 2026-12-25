@@ -11,16 +11,21 @@ int main()
 
     // app window
     sf::RenderWindow window(
-        sf::VideoMode::getDesktopMode(), "Agar.io - first cell", sf::Style::Default);
+        sf::VideoMode::getDesktopMode(), "Agar.io", sf::Style::Default);
 
     window.setFramerateLimit(60);
     sf::Clock clock;
 
     // zoom
     constexpr float initialPlayerRadius = 24.f;
+    // starts zooming out at this cell radius value
     constexpr float zoomStartRadius = 35.f;
-    constexpr float startingViewScale = 0.75f;
-    constexpr float maxViewScale = 1.5f;
+    constexpr float zoomSmoothing = 4.f;
+    // make the player view the same on all screen sizes
+    constexpr float refWidth = 1920.f;
+    constexpr float refHeight = 1080.f;
+    // unzoomed width and height for the cameras starting size
+    // after zoom is applied (gaining cells), the camera gets a different size
     sf::Vector2f baseViewSize(static_cast<float>(window.getSize().x), static_cast<float>(window.getSize().y));
     // ui
     // close button
@@ -64,8 +69,8 @@ int main()
     sf::View camera(sf::FloatRect(
         0.f,
         0.f,
-        baseViewSize.x * startingViewScale,
-        baseViewSize.y * startingViewScale));
+        baseViewSize.x,
+        baseViewSize.y));
     camera.setCenter(playerCell.getPosition());
     window.setView(camera);
 
@@ -104,6 +109,8 @@ int main()
     }
 
     sf::Vector2f velocity(0.f, 0.f);
+
+    float currentViewScale = 1.f;
     // GAME LOOP
     // keep game running until the user closes the window
     while (window.isOpen())
@@ -144,10 +151,17 @@ int main()
         // speed of players cell
         const float cellSpeed = 400.f;
 
-        const float growthRatio = playerCell.getRadius() / initialPlayerRadius;
-        const float viewScale = std::clamp(startingViewScale * growthRatio, startingViewScale, maxViewScale);
+        const float resScale = std::max(baseViewSize.x / refWidth, baseViewSize.y / refHeight);
 
-        camera.setSize(baseViewSize.x * viewScale, baseViewSize.y * viewScale);
+        const float cellGrowth = std::max(1.f, playerCell.getRadius() / zoomStartRadius);
+        const float viewScale = std::pow(cellGrowth, 0.4f);
+
+        // * deltaTime, speed to zoom every second, not per frame, so same speed at diff frame rates;
+        // faster frame rates would make the zoom faster without this
+        const float blend = 1.f - std::exp(-zoomSmoothing * deltaTime);
+        currentViewScale += (viewScale - currentViewScale) * blend;
+        camera.setSize(baseViewSize.x * currentViewScale / resScale, baseViewSize.y * currentViewScale / resScale);
+
         movePlayerTowardMouse(window, worldSize, playerCell, camera, velocity, cellSpeed, deltaTime);
 
         // player eating food
