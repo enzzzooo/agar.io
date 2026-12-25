@@ -65,6 +65,7 @@ int main()
     playerCell.setPosition(worldSize.x / 2.f, worldSize.y / 2.f);
     playerCell.setFillColor(sf::Color(75, 190, 90));
     // starts as same but diverges after player eats food
+    // radius player should reach after eating a cell
     float targetPlayerRadius = initialPlayerRadius;
 
     // camera
@@ -191,9 +192,9 @@ int main()
                 // add food's area to cell's area
                 const float oldRadius = targetPlayerRadius;
                 const float foodRadius = foodIt->getRadius();
-                targetPlayerRadius = std::sqrt(oldRadius * oldRadius + foodRadius * foodRadius);
-                const float newRadius = std::sqrt(oldRadius * oldRadius + foodRadius * foodRadius);
 
+                // updates the radius the player now has, currently the player smoothly increasess so this frame it might not be at the actual radius yet but it will be soon
+                targetPlayerRadius = std::sqrt(oldRadius * oldRadius + foodRadius * foodRadius);
                 // changes the pellet to another place on the map (keeps 100 pellets)
                 foodIt->setPosition(foodX(randomEngine), foodY(randomEngine));
                 foodIt->setFillColor(foodColors[randomColor(randomEngine)]);
