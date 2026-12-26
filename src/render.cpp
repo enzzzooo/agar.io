@@ -44,12 +44,13 @@ void drawGame(
         window.draw(line, 2, sf::Lines);
     }
     window.draw(worldBorder);
-    window.draw(playerCell);
     // draw can only draw one object at a time, so foods or anything has to be broken down into one object for drawing
     for (const Food &food : foods)
     {
         window.draw(food.shape);
     }
+    // draw player on top (after) pellets
+    window.draw(playerCell);
 
     const sf::View uiView(sf::FloatRect(
         0.f, 0.f,
