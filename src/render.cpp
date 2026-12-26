@@ -10,7 +10,7 @@ void drawGame(
     float gridSpacing,
     const sf::Color &gridColor,
     const sf::CircleShape &playerCell,
-    const std::vector<sf::CircleShape> &foods)
+    const std::vector<Food> &foods)
 {
 
     // clear old frame
@@ -46,9 +46,9 @@ void drawGame(
     window.draw(worldBorder);
     window.draw(playerCell);
     // draw can only draw one object at a time, so foods or anything has to be broken down into one object for drawing
-    for (const sf::CircleShape &food : foods)
+    for (const Food &food : foods)
     {
-        window.draw(food);
+        window.draw(food.shape);
     }
 
     const sf::View uiView(sf::FloatRect(

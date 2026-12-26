@@ -3,6 +3,7 @@
 #include <SFML/Graphics.hpp>
 #include "render.hpp"
 #include "player_movement.hpp"
+#include "food.hpp"
 #include <vector>
 #include <algorithm>
 int main()
@@ -67,7 +68,8 @@ int main()
     // starts as same but diverges after player eats food
     // radius player should reach after eating a cell
     float targetPlayerRadius = initialPlayerRadius;
-
+    // increase score by pellet's scale
+    float score = 0.f;
     // camera
     // camera view size = app window size × cell-based zoom scale
     sf::View camera(sf::FloatRect(
@@ -81,19 +83,13 @@ int main()
     // food
     // size of each food pellet
     constexpr float foodRadius = 15.f;
-    constexpr int foodCount = 100;
+    constexpr float minFoodRadius = foodRadius * 0.5f;
+    constexpr float maxFoodRadius = foodRadius * 2.f;
+    constexpr int foodCount = 750;
     // list to hold all pellets
-    std::vector<sf::CircleShape> foods;
+    std::vector<Food> foods;
     // reserve space for 100
     foods.reserve(foodCount);
-
-    // random positions
-    std::random_device seed;
-    std::mt19937 randomEngine(seed());
-
-    // choose random x and y positions inside the window
-    std::uniform_real_distribution<float> foodX(foodRadius, worldSize.x - foodRadius);
-    std::uniform_real_distribution<float> foodY(foodRadius, worldSize.y - foodRadius);
 
     // choose random color from the color palette
     const std::vector<sf::Color> foodColors = {
@@ -101,20 +97,41 @@ int main()
         sf::Color(80, 200, 100),
         sf::Color(80, 140, 240),
         sf::Color(240, 190, 60)};
+    // uses distribution object
     std::uniform_int_distribution<int> randomColor(0, static_cast<int>(foodColors.size()) - 1);
-    // create and position each pellet
+
+    // random positions
+    std::random_device seed;
+    std::mt19937 randomEngine(seed());
+
+    // object which returns a pellet radius between 0.5 and 2
+    std::uniform_real_distribution<float> foodRadiusScale(0.5, 2);
+
+    // Create and position each pellet
     for (int i = 0; i < foodCount; i++)
     {
-        foods.emplace_back(foodRadius);
-        foods.back().setOrigin(foodRadius, foodRadius);
-        foods.back().setFillColor(foodColors[randomColor(randomEngine)]);
+        // uses that random 0.5 and 2 function
+        const float score = foodRadiusScale(randomEngine);
+        // radius is grown or sharnk based on the score of this pellet
+        const float radius = foodRadius * score;
+        // choose random x and y positions inside the window
+        // closest the pellet can be is touching the border: worldSize.x - radius, the center can be at closest, border - radius
+        std::uniform_real_distribution<float> foodX(radius, worldSize.x - radius);
+        std::uniform_real_distribution<float> foodY(radius, worldSize.y - radius);
+        // allows for the construction of a new sf::CircleShape object in place at the end of the vector,
+        // using a constant reference to a float as an argument. This method enhances performance by avoiding unnecessary copies when adding new elements to the vector.
+        foods.push_back({sf::CircleShape(radius), score});
+        // foods.back() is the last food in the Foods array
+        foods.back().shape.setOrigin(radius, radius);
+        foods.back().shape.setFillColor(foodColors[randomColor(randomEngine)]);
         // pick random spot for this pellet
-        foods.back().setPosition(foodX(randomEngine), foodY(randomEngine));
+        foods.back().shape.setPosition(foodX(randomEngine), foodY(randomEngine));
     }
 
     sf::Vector2f velocity(0.f, 0.f);
 
     float currentViewScale = 1.f;
+
     // GAME LOOP
     // keep game running until the user closes the window
     while (window.isOpen())
@@ -159,7 +176,7 @@ int main()
         playerCell.setOrigin(displayedRadius, displayedRadius);
 
         // speed of players cell
-        const float cellSpeed = 400.f;
+        const float playerSpeed = 400.f;
 
         const float resScale = std::max(baseViewSize.x / refWidth, baseViewSize.y / refHeight);
 
@@ -173,13 +190,14 @@ int main()
         currentViewScale += (viewScale - currentViewScale) * blend;
         camera.setSize(baseViewSize.x * currentViewScale / resScale, baseViewSize.y * currentViewScale / resScale);
 
-        movePlayerTowardMouse(window, worldSize, playerCell, camera, velocity, cellSpeed, deltaTime);
+        movePlayerTowardMouse(window, worldSize, playerCell, camera, velocity, playerSpeed, deltaTime);
 
         // player eating food
-        // foodIterator: std::vector<sf::CircleShape>::iterator
+        // foodIterator: vecotr<Food> which is a std::vector<sf::CircleShape>::iterator
         for (auto foodIt = foods.begin(); foodIt != foods.end();)
         {
-            const sf::Vector2f foodPosition = foodIt->getPosition();
+
+            const sf::Vector2f foodPosition = foodIt->shape.getPosition();
             const sf::Vector2f cellPosition = playerCell.getPosition();
 
             const float dxToFood = foodPosition.x - cellPosition.x;
@@ -187,17 +205,21 @@ int main()
 
             const float distanceToFood = std::sqrt(dxToFood * dxToFood + dyToFood * dyToFood);
 
-            if (distanceToFood <= playerCell.getRadius() + foodIt->getRadius())
+            if (distanceToFood <= playerCell.getRadius())
             {
+                score += foodIt->score;
                 // add food's area to cell's area
                 const float oldRadius = targetPlayerRadius;
-                const float foodRadius = foodIt->getRadius();
+                const float foodRadius = foodIt->shape.getRadius();
 
                 // updates the radius the player now has, currently the player smoothly increasess so this frame it might not be at the actual radius yet but it will be soon
                 targetPlayerRadius = std::sqrt(oldRadius * oldRadius + foodRadius * foodRadius);
                 // changes the pellet to another place on the map (keeps 100 pellets)
-                foodIt->setPosition(foodX(randomEngine), foodY(randomEngine));
-                foodIt->setFillColor(foodColors[randomColor(randomEngine)]);
+                const float radius = foodRadius * foodRadiusScale(randomEngine);
+                std::uniform_real_distribution<float> foodX(radius, worldSize.x - radius);
+                std::uniform_real_distribution<float> foodY(radius, worldSize.y - radius);
+                foodIt->shape.setPosition(foodX(randomEngine), foodY(randomEngine));
+                foodIt->shape.setFillColor(foodColors[randomColor(randomEngine)]);
                 ++foodIt;
             }
             else
@@ -207,4 +229,5 @@ int main()
         }
         drawGame(window, closeButton, xLine1, xLine2, worldBorder, gridSpacing, gridColor, playerCell, foods);
     }
+    // Game Loop End
 }

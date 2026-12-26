@@ -1,6 +1,7 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include <vector>
+#include "food.hpp"
 void drawGame(
     sf::RenderWindow &window,
     const sf::RectangleShape &closeButton,
@@ -10,4 +11,4 @@ void drawGame(
     float gridSpacing,
     const sf::Color &gridColor,
     const sf::CircleShape &playerCell,
-    const std::vector<sf::CircleShape> &foods);
+    const std::vector<Food> &foods);
